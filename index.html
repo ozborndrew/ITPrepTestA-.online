@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompTIA A+ Interactive Flashcards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .instructions h2 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .set-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .set-button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .set-button:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+        
+        .set-button.active {
+            background: #2c3e50;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            color: #2c3e50;
+        }
+        
+        .flashcard {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #3498db;
+        }
+        
+        .option.selected {
+            background: #d6eaf8;
+            border-color: #3498db;
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .nav-button {
+            padding: 12px 25px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover:not(:disabled) {
+            background: #1a252f;
+            transform: translateY(-3px);
+        }
+        
+        .nav-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .submit-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .submit-button {
+            padding: 15px 40px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-button:hover {
+            background: #219653;
+            transform: translateY(-3px);
+        }
+        
+        .result {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: #3498db;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+        
+        .review-container {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .review-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 1.8rem;
+        }
+        
+        .review-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        
+        .review-question {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+        
+        .review-answer {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .correct-answer {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        
+        .user-correct {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        
+        .user-incorrect {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .explanation {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .action-button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-button:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+        
+        .print-button {
+            background: #6c757d;
+        }
+        
+        .print-button:hover {
+            background: #5a6268;
+        }
+        
+        .restart-button {
+            background: #17a2b8;
+        }
+        
+        .restart-button:hover {
+            background: #138496;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .set-selector {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-button {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .set-selector,
+            .stats,
+            .progress-container,
+            .flashcard,
+            .navigation,
+            .submit-container,
+            .action-buttons,
+            .instructions {
+                display: none !important;
+            }
+            
+            .review-container {
+                display: block !important;
+            }
+            
+            .review-item {
+                page-break-inside: avoid;
+            }
+            
+            header {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>CompTIA A+ Interactive Flashcards</h1>
+        <p class="subtitle">Test your knowledge with these 50 exam-style questions</p>
+    </header>
+    
+    <div class="container">
+        <div class="instructions">
+            <h2>Instructions</h2>
+            <ul>
+                <li>Select a question set to begin (25 questions each)</li>
+                <li>Answer all questions in the set</li>
+                <li>You need a score of <strong>80% or higher</strong> to pass</li>
+                <li>Click on your answer choice to select it</li>
+                <li>Use the navigation buttons to move between questions</li>
+                <li>Submit your answers when you've completed all questions</li>
+                <li>Review your results and print them for future reference</li>
+            </ul>
+        </div>
+        
+        <div class="set-selector">
+            <button class="set-button active" onclick="selectSet(1)">Question Set 1</button>
+            <button class="set-button" onclick="selectSet(2)">Question Set 2</button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div>Current Question</div>
+                <div class="stat-value" id="current-question">1/25</div>
+            </div>
+            <div class="stat-item">
+                <div>Score</div>
+                <div class="stat-value" id="score">0%</div>
+            </div>
+            <div class="stat-item">
+                <div>Required</div>
+                <div class="stat-value">80%</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar" style="width: 4%;"></div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="question" id="question">Question will appear here</div>
+            <div class="options" id="options">
+                <!-- Options will be generated here -->
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-button" id="prev-btn" onclick="navigate(-1)" disabled>Previous</button>
+            <button class="nav-button" id="next-btn" onclick="navigate(1)">Next</button>
+        </div>
+        
+        <div class="submit-container">
+            <button class="submit-button" id="submit-btn" onclick="submitAnswers()">Submit Answers</button>
+        </div>
+        
+        <div class="result" id="result" style="display: none;"></div>
+        
+        <div class="action-buttons" id="action-buttons" style="display: none;">
+            <button class="action-button print-button" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Results
+            </button>
+            <button class="action-button restart-button" onclick="restartQuiz()">
+                <i class="fas fa-redo"></i> Restart Quiz
+            </button>
+        </div>
+        
+        <div class="review-container" id="review-container">
+            <h2 class="review-title">Exam Results Review</h2>
+            <div id="review-content">
+                <!-- Review content will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Question data for both sets with explanations
+        const questionSets = {
+            set1: [
+                {
+                    question: "A user reports their laptop fan is constantly running loudly. What is the MOST likely cause?",
+                    options: [
+                        "Failing hard drive",
+                        "Malware infection",
+                        "Overheating due to dust clogging the vents",
+                        "Incorrect display driver"
+                    ],
+                    answer: 2,
+                    explanation: "Dust accumulation in the vents is a common cause of overheating, which triggers the fan to run at high speeds to cool the system."
+                },
+                {
+                    question: "Which port number is used by the secure HTTPS protocol?",
+                    options: ["25", "80", "443", "3389"],
+                    answer: 2,
+                    explanation: "Port 443 is the default port for HTTPS (Hypertext Transfer Protocol Secure), which encrypts web traffic using SSL/TLS."
+                },
+                {
+                    question: "What is the maximum data transfer speed of USB 3.2 Gen 1 (formerly USB 3.0)?",
+                    options: ["480 Mbps", "5 Gbps", "10 Gbps", "20 Gbps"],
+                    answer: 1,
+                    explanation: "USB 3.2 Gen 1 (previously called USB 3.0) has a maximum data transfer rate of 5 Gbps (gigabits per second)."
+                },
+                {
+                    question: "Which type of memory is used for CPU cache?",
+                    options: ["DRAM", "SRAM", "DDR4", "VRAM"],
+                    answer: 1,
+                    explanation: "SRAM (Static Random Access Memory) is used for CPU cache because it's faster than DRAM, even though it's more expensive and has lower density."
+                },
+                {
+                    question: "You need to connect to a terminal and run commands on a remote Linux server. Which protocol should you use?",
+                    options: ["RDP", "SSH", "FTP", "SNMP"],
+                    answer: 1,
+                    explanation: "SSH (Secure Shell) is the protocol used for secure remote command-line access to Linux and other Unix-like systems."
+                },
+                {
+                    question: "What is the primary function of a VM hypervisor?",
+                    options: [
+                        "To allocate storage to virtual machines",
+                        "To create and manage virtual machines",
+                        "To provide internet connectivity to VMs",
+                        "To encrypt data on a virtual network"
+                    ],
+                    answer: 1,
+                    explanation: "A hypervisor (or virtual machine monitor) is software that creates and runs virtual machines by separating the operating system from the underlying hardware."
+                },
+                {
+                    question: "A customer wants the best performance for gaming and video editing. Which storage solution should you recommend?",
+                    options: [
+                        "5400 RPM HDD",
+                        "7200 RPM HDD",
+                        "SATA SSD",
+                        "NVMe SSD"
+                    ],
+                    answer: 3,
+                    explanation: "NVMe SSDs provide the fastest storage performance due to their direct connection to the PCIe bus, making them ideal for demanding applications like gaming and video editing."
+                },
+                {
+                    question: "Which command in Windows is used to check the integrity of system files and repair them?",
+                    options: ["chkdsk", "sfc /scannow", "diskpart", "ipconfig"],
+                    answer: 1,
+                    explanation: "The 'sfc /scannow' command scans all protected system files and replaces incorrect versions with correct Microsoft versions."
+                },
+                {
+                    question: "What is the purpose of DHCP on a network?",
+                    options: [
+                        "To translate domain names to IP addresses",
+                        "To automatically assign IP addresses to clients",
+                        "To block unauthorized network access",
+                        "To provide secure remote access"
+                    ],
+                    answer: 1,
+                    explanation: "DHCP (Dynamic Host Configuration Protocol) automatically assigns IP addresses and other network configuration parameters to devices on a network."
+                },
+                {
+                    question: "Which motherboard form factor is most commonly used in desktop PCs?",
+                    options: ["ITX", "ATX", "mATX", "AT"],
+                    answer: 1,
+                    explanation: "ATX is the most common motherboard form factor for desktop PCs, offering a good balance of size, expansion slots, and features."
+                },
+                {
+                    question: "You are troubleshooting a PC that won't boot. It emits one long and two short beeps. Where should you look to decipher this code?",
+                    options: [
+                        "Windows Event Viewer",
+                        "The motherboard manual",
+                        "Microsoft Support website",
+                        "The BIOS settings"
+                    ],
+                    answer: 1,
+                    explanation: "Beep codes are specific to the BIOS/UEFI manufacturer, so the motherboard manual is the best resource for interpreting these error codes."
+                },
+                {
+                    question: "Which Windows utility would you use to see a list of all programs that run at startup?",
+                    options: [
+                        "Device Manager",
+                        "Disk Management",
+                        "Task Manager",
+                        "System Configuration (msconfig)"
+                    ],
+                    answer: 2,
+                    explanation: "The Task Manager in Windows 8/10/11 includes a Startup tab that shows all applications configured to run at startup and their impact on boot time."
+                },
+                {
+                    question: "A user clicks a link in a phishing email and now their files are encrypted. What is this MOST likely?",
+                    options: ["A Trojan", "Ransomware", "Spyware", "Adware"],
+                    answer: 1,
+                    explanation: "Ransomware is a type of malware that encrypts files on a system and demands payment (ransom) to restore access to the data."
+                },
+                {
+                    question: "Which type of cloud service model provides a platform for developers to build and deploy applications?",
+                    options: [
+                        "IaaS (Infrastructure as a Service)",
+                        "PaaS (Platform as a Service)",
+                        "SaaS (Software as a Service)",
+                        "DaaS (Desktop as a Service)"
+                    ],
+                    answer: 1,
+                    explanation: "PaaS provides a platform allowing customers to develop, run, and manage applications without the complexity of building and maintaining the infrastructure."
+                },
+                {
+                    question: "What is the primary advantage of using DDR4 RAM over DDR3?",
+                    options: [
+                        "Higher clock speeds and lower voltage",
+                        "Larger physical size for better cooling",
+                        "Backwards compatibility",
+                        "Lower cost"
+                    ],
+                    answer: 0,
+                    explanation: "DDR4 RAM offers higher data transfer rates, increased density, and lower voltage (1.2V vs 1.5V for DDR3) resulting in better performance and power efficiency."
+                },
+                {
+                    question: "Which tool is BEST for verifying a network cable is wired correctly?",
+                    options: ["Loopback plug", "Cable tester", "Toner probe", "Multimeter"],
+                    answer: 1,
+                    explanation: "A cable tester is specifically designed to verify that all wires in a network cable are connected correctly and that there are no shorts or opens."
+                },
+                {
+                    question: "What does 'pinning' an application to the taskbar in Windows 10/11 do?",
+                    options: [
+                        "It creates a shortcut on the desktop",
+                        "It makes the application always run in the background",
+                        "It creates a persistent shortcut for easy access",
+                        "It prevents the application from being updated"
+                    ],
+                    answer: 2,
+                    explanation: "Pinning an application to the taskbar creates a persistent shortcut that remains there even when the application is closed, providing quick access."
+                },
+                {
+                    question: "Which Windows setting should be configured to prevent a device from sleeping when the lid is closed?",
+                    options: [
+                        "Screen Resolution",
+                        "Power Options",
+                        "Windows Defender Firewall",
+                        "Indexing Options"
+                    ],
+                    answer: 1,
+                    explanation: "Power Options in Control Panel allows you to configure what happens when you close the lid, including preventing the computer from sleeping."
+                },
+                {
+                    question: "A printer is printing garbled text. What is the simplest first step?",
+                    options: [
+                        "Reinstall the printer driver",
+                        "Power cycle the printer",
+                        "Replace the toner cartridge",
+                        "Check the network cable"
+                    ],
+                    answer: 1,
+                    explanation: "Power cycling (turning off and on) the printer can clear memory issues and temporary errors that might be causing the garbled text."
+                },
+                {
+                    question: "Which mobile connection technology has the shortest effective range?",
+                    options: ["NFC", "Bluetooth", "Wi-Fi", "4G LTE"],
+                    answer: 0,
+                    explanation: "NFC (Near Field Communication) has a very short range of typically less than 4 inches (10 cm), making it ideal for secure transactions."
+                },
+                {
+                    question: "What is the name of the Windows command-line interface?",
+                    options: ["Terminal", "PowerShell", "Command Prompt", "Bash"],
+                    answer: 2,
+                    explanation: "Command Prompt (cmd.exe) is the traditional command-line interface in Windows, though PowerShell is now the more powerful preferred option."
+                },
+                {
+                    question: "Which component is responsible for storing the BIOS/UEFI settings?",
+                    options: ["CPU", "RAM", "CMOS battery", "Southbridge"],
+                    answer: 2,
+                    explanation: "The CMOS battery powers the non-volatile memory that stores BIOS/UEFI settings when the computer is turned off."
+                },
+                {
+                    question: "You need to implement a secure method for employees to access the company network from home. What should you use?",
+                    options: ["FTP", "VPN", "RDP", "DHCP"],
+                    answer: 1,
+                    explanation: "A VPN (Virtual Private Network) creates a secure, encrypted tunnel between a remote device and the company network."
+                },
+                {
+                    question: "What is the function of a DNS server?",
+                    options: [
+                        "Assign IP addresses",
+                        "Resolve hostnames to IP addresses",
+                        "Block malicious websites",
+                        "Filter email spam"
+                    ],
+                    answer: 1,
+                    explanation: "DNS (Domain Name System) servers translate human-readable domain names (like google.com) into IP addresses that computers use to communicate."
+                },
+                {
+                    question: "An application is not responding. What is the BEST way to close it?",
+                    options: [
+                        "Shut down the computer",
+                        "Use the 'End Task' function in Task Manager",
+                        "Uninstall the application",
+                        "Log out of Windows"
+                    ],
+                    answer: 1,
+                    explanation: "Task Manager allows you to forcefully end unresponsive applications without affecting other running programs or requiring a system restart."
+                }
+            ],
+            set2: [
+                {
+                    question: "Which feature in mobile devices allows them to be unlocked with a fingerprint or face scan?",
+                    options: ["Biometrics", "GPS", "Tethering", "Geotagging"],
+                    answer: 0,
+                    explanation: "Biometrics uses unique physical characteristics like fingerprints or facial features for authentication and device security."
+                },
+                {
+                    question: "What is the primary purpose of an SSD in a computer?",
+                    options: [
+                        "Provide permanent storage for the OS and data",
+                        "Temporarily hold data for the CPU",
+                        "Manage network traffic",
+                        "Render graphics for games"
+                    ],
+                    answer: 0,
+                    explanation: "SSDs (Solid State Drives) provide non-volatile storage for the operating system, applications, and data, offering much faster access times than traditional HDDs."
+                },
+                {
+                    question: "You need to connect a monitor with a 240Hz refresh rate. Which cable is BEST suited for this?",
+                    options: ["VGA", "HDMI", "DisplayPort", "DVI"],
+                    answer: 2,
+                    explanation: "DisplayPort generally supports higher refresh rates at high resolutions compared to HDMI, making it ideal for 240Hz displays."
+                },
+                {
+                    question: "Which Windows tool would you use to initialize a new hard drive and create partitions?",
+                    options: [
+                        "Device Manager",
+                        "Disk Management",
+                        "System Information",
+                        "File Explorer"
+                    ],
+                    answer: 1,
+                    explanation: "Disk Management is the Windows utility for initializing disks, creating partitions, and formatting drives with file systems."
+                },
+                {
+                    question: "A computer on a network has an IP address of 169.254.10.5. What does this indicate?",
+                    options: [
+                        "It has a static IP address.",
+                        "It has received a valid address from the DHCP server.",
+                        "It has failed to get an address from DHCP (APIPA).",
+                        "It is on a different subnet."
+                    ],
+                    answer: 2,
+                    explanation: "The 169.254.x.x range is used by APIPA (Automatic Private IP Addressing) when a device cannot obtain an IP address from a DHCP server."
+                },
+                {
+                    question: "What type of attack involves flooding a network with traffic to make it unavailable?",
+                    options: ["Phishing", "DDoS", "Brute Force", "Spoofing"],
+                    answer: 1,
+                    explanation: "DDoS (Distributed Denial of Service) attacks overwhelm a network or server with traffic from multiple sources, making it unavailable to legitimate users."
+                },
+                {
+                    question: "Which type of RAM is used in laptops?",
+                    options: ["DIMM", "SODIMM", "MicroDIMM", "C-RIMM"],
+                    answer: 1,
+                    explanation: "SODIMM (Small Outline Dual In-line Memory Module) is the smaller form factor memory used in laptops and small form factor computers."
+                },
+                {
+                    question: "What is the main benefit of RAID 1?",
+                    options: [
+                        "Increased performance",
+                        "Fault tolerance (disk mirroring)",
+                        "Largest combined storage capacity",
+                        "Lowest cost per gigabyte"
+                    ],
+                    answer: 1,
+                    explanation: "RAID 1 provides fault tolerance through disk mirroring, where data is written identically to two drives, allowing the system to continue operating if one drive fails."
+                },
+                {
+                    question: "Which command is used to test network connectivity between two hosts?",
+                    options: ["ipconfig", "nslookup", "ping", "netstat"],
+                    answer: 2,
+                    explanation: "The ping command sends ICMP echo request packets to a target host and measures the response time, testing basic connectivity."
+                },
+                {
+                    question: "A user reports poor performance after installing new software. Which tool should you use to stop the software from running at startup?",
+                    options: ["msinfo32", "regedit", "msconfig or Task Manager", "dxdiag"],
+                    answer: 2,
+                    explanation: "Both msconfig (System Configuration) and Task Manager allow you to manage which applications run at startup, which can improve performance."
+                },
+                {
+                    question: "What does the 'A' in the CompTIA A+ troubleshooting model stand for?",
+                    options: ["Act", "Analyze", "Ask", "Anticipate"],
+                    answer: 2,
+                    explanation: "The CompTIA A+ troubleshooting model consists of: 1. Identify the problem, 2. Establish a theory, 3. Test the theory, 4. Establish a plan, 5. Implement the solution, 6. Verify functionality, and 7. Document findings."
+                },
+                {
+                    question: "Which cloud concept allows a company to pay only for the computing resources it uses?",
+                    options: [
+                        "Shared Resources",
+                        "Rapid Elasticity",
+                        "Measured Service",
+                        "On-Demand"
+                    ],
+                    answer: 3,
+                    explanation: "On-Demand computing (or utility computing) allows organizations to pay for only the resources they actually use, similar to how you pay for electricity."
+                },
+                {
+                    question: "Which component connects the CPU to the RAM?",
+                    options: [
+                        "Southbridge",
+                        "SATA controller",
+                        "Northbridge (or Memory Controller within modern CPUs)",
+                        "PCIe slot"
+                    ],
+                    answer: 2,
+                    explanation: "In traditional chipset architecture, the Northbridge connects the CPU to high-speed devices like RAM and graphics cards. In modern CPUs, the memory controller is integrated into the CPU itself."
+                },
+                {
+                    question: "You need to prevent physical theft of a laptop in a public place. What should you use?",
+                    options: [
+                        "A GPS tracker",
+                        "A cable lock",
+                        "BitLocker encryption",
+                        "A privacy screen"
+                    ],
+                    answer: 1,
+                    explanation: "A Kensington security slot and cable lock physically tether the laptop to a stationary object, preventing casual theft."
+                },
+                {
+                    question: "Which Windows setting is used to configure a program to run in compatibility mode for an older OS?",
+                    options: [
+                        "Properties > Security tab",
+                        "Properties > Compatibility tab",
+                        "Properties > Details tab",
+                        "Properties > Previous Versions tab"
+                    ],
+                    answer: 1,
+                    explanation: "The Compatibility tab in a program's Properties dialog allows you to run the program in compatibility mode for older versions of Windows."
+                },
+                {
+                    question: "What is the function of a toner cartridge in a laser printer?",
+                    options: [
+                        "Holds ink for printing",
+                        "Fuses the toner to the paper",
+                        "Stores the printer's firmware",
+                        "Contains the powdered ink used for printing"
+                    ],
+                    answer: 3,
+                    explanation: "Toner cartridges contain fine plastic powder mixed with carbon black and coloring agents that are fused to paper to create images in laser printing."
+                },
+                {
+                    question: "Which mobile OS is known for its open-source nature?",
+                    options: ["iOS", "Android", "Windows Mobile", "Chrome OS"],
+                    answer: 1,
+                    explanation: "Android is based on the Linux kernel and is open-source, allowing manufacturers to modify and customize the OS for their devices."
+                },
+                {
+                    question: "What is the next step after establishing a theory of probable cause in the troubleshooting process?",
+                    options: [
+                        "Test the theory to determine the cause",
+                        "Implement the solution",
+                        "Document findings",
+                        "Verify full system functionality"
+                    ],
+                    answer: 0,
+                    explanation: "The CompTIA troubleshooting process requires testing your theory before implementing a solution to confirm that your diagnosis is correct."
+                },
+                {
+                    question: "Which protocol is used for sending email?",
+                    options: ["IMAP", "POP3", "SMTP", "SNMP"],
+                    answer: 2,
+                    explanation: "SMTP (Simple Mail Transfer Protocol) is the standard protocol for sending email messages between servers and from clients to servers."
+                },
+                {
+                    question: "A customer wants a computer for a family room where it might be bumped. What should you recommend to protect against data loss?",
+                    options: [
+                        "A surge protector",
+                        "An SSD instead of an HDD",
+                        "A UPS",
+                        "Cloud backup"
+                    ],
+                    answer: 1,
+                    explanation: "SSDs have no moving parts, making them more resistant to physical shock and vibration compared to traditional hard disk drives (HDDs)."
+                },
+                {
+                    question: "Which type of malware replicates itself across a network without user interaction?",
+                    options: ["Worm", "Virus", "Trojan", "Rootkit"],
+                    answer: 0,
+                    explanation: "Worms are self-replicating malware that spread across networks without user intervention, exploiting vulnerabilities in systems."
+                },
+                {
+                    question: "What is the minimum number of disks required for RAID 5?",
+                    options: ["2", "3", "4", "5"],
+                    answer: 1,
+                    explanation: "RAID 5 requires a minimum of 3 disks. It uses block-level striping with distributed parity, providing both performance and fault tolerance."
+                },
+                {
+                    question: "Which command in Windows releases the current IP address from the DHCP server?",
+                    options: [
+                        "ipconfig /release",
+                        "ipconfig /renew",
+                        "ipconfig /flushdns",
+                        "ipconfig /all"
+                    ],
+                    answer: 0,
+                    explanation: "The 'ipconfig /release' command releases the current DHCP lease, while 'ipconfig /renew' requests a new IP address from the DHCP server."
+                },
+                {
+                    question: "You need to quickly see a list of all running processes on a Linux system. Which command should you use?",
+                    options: ["ls", "cd", "top or ps", "grep"],
+                    answer: 2,
+                    explanation: "The 'ps' command displays currently running processes, while 'top' provides a dynamic real-time view of running processes."
+                },
+                {
+                    question: "A user cannot print to a network printer. Others can. What is the FIRST thing you should check on the user's computer?",
+                    options: [
+                        "The printer's IP address",
+                        "The network cable on the printer",
+                        "The user's default printer setting",
+                        "The toner level in the printer"
+                    ],
+                    answer: 2,
+                    explanation: "When troubleshooting a printing issue that affects only one user, always check that they're trying to print to the correct printer first."
+                }
+            ]
+        };
+
+        let currentSet = 1;
+        let currentQuestion = 0;
+        let userAnswers = Array(25).fill(null);
+        let score = 0;
+
+        // Initialize the app
+        function init() {
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        // Select question set
+        function selectSet(setNumber) {
+            currentSet = setNumber;
+            currentQuestion = 0;
+            userAnswers = Array(25).fill(null);
+            score = 0;
+            
+            // Update active button
+            document.querySelectorAll('.set-button').forEach((btn, index) => {
+                if (index + 1 === setNumber) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Reset UI
+            document.getElementById('score').textContent = '0%';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('review-container').style.display = 'none';
+            document.getElementById('action-buttons').style.display = 'none';
+            
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        // Display current question
+        function displayQuestion() {
+            const questions = currentSet === 1 ? questionSets.set1 : questionSets.set2;
+            const question = questions[currentQuestion];
+            
+            document.getElementById('question').textContent = question.question;
+            document.getElementById('current-question').textContent = `${currentQuestion + 1}/25`;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').disabled = currentQuestion === 24;
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Update UI to show selected option
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+
+        // Navigate between questions
+        function navigate(direction) {
+            currentQuestion += direction;
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / 25) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        // Submit answers and calculate score
+        function submitAnswers() {
+            const questions = currentSet === 1 ? questionSets.set1 : questionSets.set2;
+            let correctAnswers = 0;
+            
+            // Check if all questions are answered
+            if (userAnswers.includes(null)) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+            
+            // Calculate score
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].answer) {
+                    correctAnswers++;
+                }
+            });
+            
+            score = Math.round((correctAnswers / 25) * 100);
+            
+            // Display result
+            const resultElement = document.getElementById('result');
+            resultElement.textContent = `Your score: ${score}% - ${score >= 80 ? 'PASS!' : 'FAIL!'}`;
+            resultElement.className = `result ${score >= 80 ? 'pass' : 'fail'}`;
+            resultElement.style.display = 'block';
+            
+            // Update score display
+            document.getElementById('score').textContent = `${score}%`;
+            
+            // Disable submit button to prevent resubmission
+            document.getElementById('submit-btn').disabled = true;
+            
+            // Show action buttons
+            document.getElementById('action-buttons').style.display = 'flex';
+            
+            // Generate review content
+            generateReviewContent(questions);
+            
+            // Show review section
+            document.getElementById('review-container').style.display = 'block';
+            
+            // Scroll to review section
+            document.getElementById('review-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate review content
+        function generateReviewContent(questions) {
+            const reviewContent = document.getElementById('review-content');
+            reviewContent.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.answer;
+                const userAnswer = userAnswers[index];
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add('review-item');
+                
+                const questionElement = document.createElement('div');
+                questionElement.classList.add('review-question');
+                questionElement.textContent = `${index + 1}. ${question.question}`;
+                reviewItem.appendChild(questionElement);
+                
+                // Add user's answer
+                const userAnswerElement = document.createElement('div');
+                userAnswerElement.classList.add('review-answer');
+                userAnswerElement.classList.add(isCorrect ? 'user-correct' : 'user-incorrect');
+                userAnswerElement.innerHTML = `<strong>Your answer:</strong> ${question.options[userAnswer]}`;
+                reviewItem.appendChild(userAnswerElement);
+                
+                // Add correct answer if user was wrong
+                if (!isCorrect) {
+                    const correctAnswerElement = document.createElement('div');
+                    correctAnswerElement.classList.add('review-answer');
+                    correctAnswerElement.classList.add('correct-answer');
+                    correctAnswerElement.innerHTML = `<strong>Correct answer:</strong> ${question.options[question.answer]}`;
+                    reviewItem.appendChild(correctAnswerElement);
+                }
+                
+                // Add explanation
+                const explanationElement = document.createElement('div');
+                explanationElement.classList.add('explanation');
+                explanationElement.innerHTML = `<strong>Explanation:</strong> ${question.explanation}`;
+                reviewItem.appendChild(explanationElement);
+                
+                reviewContent.appendChild(reviewItem);
+            });
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = Array(25).fill(null);
+            
+            // Reset UI
+            document.getElementById('score').textContent = '0%';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('review-container').style.display = 'none';
+            document.getElementById('action-buttons').style.display = 'none';
+            document.getElementById('progress-bar').style.width = '4%';
+            
+            displayQuestion();
+        }
+
+        // Initialize the app when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
